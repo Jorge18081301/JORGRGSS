@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="pink">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JB2 Soport</title>
+    <link rel="shortcut icon" href="IMG/578e4570-cdb5-4c4f-822f-fe8a2a3d560a.png" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Librería para la animación de partículas -->
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js"></script>
+
+    <style>
+        /* --- VARIABLES DE COLOR PARA LOS TEMAS --- */
+        :root, [data-theme="pink"] {
+          --primary-color: #7e008a; --hover-color: #ae00b4; --background-color-base: #03001C; --text-color: #fff; --navbar-bg: #1a1821;
+          --input-bg: #1a202c; --input-border: #2d3748; --input-focus-border: #7e008a; --input-focus-shadow: rgba(126, 0, 138, 0.4);
+          --container-bg: rgba(10, 10, 15, 0.85); --text-muted: #a0aec0; --icon-filter: none;
+        }
+        [data-theme="dark"] {
+          --primary-color: #8A2BE2; --hover-color: #9932CC; --background-color-base: #0d0d0d; --text-color: #e0e0e0; --navbar-bg: #1c1c1c;
+          --input-bg: #1a202c; --input-border: #2d3748; --input-focus-border: #8A2BE2; --input-focus-shadow: rgba(138, 43, 226, 0.4);
+          --container-bg: rgba(13, 13, 13, 0.85); --text-muted: #a0aec0; --icon-filter: none;
+        }
+        [data-theme="light"] {
+            --primary-color: #6a0070; --hover-color: #8a2be2; --background-color-base: #f4f4f4; --text-color: #333; --navbar-bg: #ffffff;
+            --input-bg: #ffffff; --input-border: #cbd5e0; --input-focus-border: #6a0070; --input-focus-shadow: rgba(138, 43, 226, 0.3);
+            --container-bg: rgba(255, 255, 255, 0.85); --text-muted: #718096; --icon-filter: invert(1);
+        }
+        [data-theme="cyber"] {
+          --primary-color: #00e5ff; --hover-color: #6ffff; --background-color-base: #0f0f18; --text-color: #e0e0e0; --navbar-bg: #1a1821;
+          --input-bg: #1a202c; --input-border: #00a5b8; --input-focus-border: #00e5ff; --input-focus-shadow: rgba(0, 229, 255, 0.4);
+          --container-bg: rgba(15, 15, 24, 0.85); --text-muted: #83d4e0; --icon-filter: none;
+        }
+        [data-theme="sunset"] {
+          --primary-color: #ff4500; --hover-color: #ff6347; --background-color-base: #1a0f00; --text-color: #f5f5f5; --navbar-bg: #2c1e0a;
+          --input-bg: #2c1e0a; --input-border: #ff8c00; --input-focus-border: #ff4500; --input-focus-shadow: rgba(255, 69, 0, 0.4);
+          --container-bg: rgba(26, 15, 0, 0.85); --text-muted: #ffcc80; --icon-filter: none;
+        }
+
+        /* --- ESTILOS GENERALES Y NAVEGACIÓN --- */
+        body {
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color-base); /* Color de fondo base */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: color 0.4s ease, background-color 0.4s ease;
+        }
+        
+        /* Contenedor para la animación de partículas */
+        #particles-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1; /* Lo pone detrás de todo el contenido */
+        }
+
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center; background-color: var(--navbar-bg);
+            border-radius: 40px; width: 95%; margin: 1rem auto; padding: 0.5rem 1.5rem; position: relative;
+            z-index: 20; box-shadow: 0 4px 10px rgba(0,0,0,0.3); flex-wrap: wrap; gap: 1rem;
+        }
+        .logo-link { display: flex; align-items: center; flex-shrink: 0; }
+        .logo-small { height: 60px; transition: transform 0.3s; }
+        .logo-small:hover { transform: scale(1.1); }
+        .nav-links-group { display: flex; gap: 1.5rem; align-items: center; flex-grow: 1; justify-content: flex-start; padding-left: 2rem; }
+        .nav-buttons-group { display: flex; gap: 0.8rem; align-items: center; flex-shrink: 0; }
+        .nav-link { color: var(--text-color); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s; position: relative; padding: 5px 0; font-size: 1.1em; }
+        .nav-link::after { content: ''; position: absolute; width: 0; height: 2px; bottom: 0; left: 0; background-color: var(--primary-color); transition: width 0.3s; }
+        .nav-link:hover::after { width: 100%; }
+        .nav-link:hover { color: var(--hover-color); }
+        .icon-img { width: 24px; height: 24px; filter: var(--icon-filter); transition: filter 0.4s ease; stroke: var(--text-color); }
+        .nav-icon-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background-color: transparent; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; cursor: pointer; transition: all 0.3s ease; padding: 0; text-decoration: none; }
+        .nav-icon-btn:hover { border-color: #fff; background-color: rgba(255, 255, 255, 0.1); box-shadow: 0 0 8px var(--hover-color); transform: translateY(-2px); }
+        .nav-icon-btn img { width: 22px; height: 22px; filter: var(--icon-filter); transition: filter 0.4s ease; }
+        
+        /* --- ESTILOS DEL FORMULARIO --- */
+        .main-container { background-color: var(--container-bg); backdrop-filter: blur(10px); position: relative; overflow: hidden; padding: 2rem; margin-top: 2rem; flex-grow: 1; border: 1px solid var(--input-border); transition: background-color 0.4s ease, border-color 0.4s ease; }
+        .form-section-header { border-bottom: 1px solid var(--input-border); padding-bottom: 0.5rem; margin-bottom: 1.5rem; color: var(--text-muted); font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+        .form-section-header span, .form-section-header i { color: var(--primary-color) !important; } /* Tailwind override */
+        label { color: var(--text-color) !important; transition: color 0.4s ease; }
+        .form-input { background-color: var(--input-bg) !important; border: 2px solid var(--input-border) !important; color: var(--text-color) !important; transition: all 0.3s ease; }
+        .form-input:focus { border-color: var(--input-focus-border) !important; box-shadow: 0 0 0 4px var(--input-focus-shadow) !important; }
+        .form-input.error { border-color: #f56565 !important; }
+        .btn-primary { background-color: var(--primary-color) !important; transition: all 0.3s ease; }
+        .btn-primary:hover { background-color: var(--hover-color) !important; transform: translateY(-2px); box-shadow: 0 4px 20px var(--input-focus-shadow) !important; }
+        .admin-panel-btn { position: fixed; bottom: 20px; right: 20px; z-index: 100; background-color: var(--input-bg); color: var(--text-muted); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.4); border: 1px solid var(--input-border); transition: all 0.3s ease; }
+        .admin-panel-btn:hover { background-color: var(--input-focus-border); color: white; transform: scale(1.1) rotate(45deg); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Contenedor de la animación de fondo -->
+    <div id="particles-container"></div>
+
+    <!-- Barra de Navegación -->
+    <nav class="navbar">
+        <a href="index.html" class="logo-link"><img src="IMG/578e4570-cdb5-4c4f-822f-fe8a2a3d560a.png" alt="Creativos RP Logo" class="logo-small"></a>
+        
+        <div class="nav-links-group">
+            <a href="index.html" class="nav-link">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-img"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                Inicio
+            </a>
+        </div>
+        
+        <div class="nav-buttons-group">
+            <!-- Selector de Color -->
+            <button id="color-switcher-btn" class="nav-icon-btn" title="Cambiar Tema">
+                <img src="https://api.iconify.design/ion:color-palette.svg?color=white" alt="Color"/>
+            </button>
+             <!-- Botón de Discord -->
+            <a href="https://discord.gg/yefznYSch3" target="_blank" class="nav-icon-btn" rel="noopener noreferrer">
+                <img src="https://api.iconify.design/ic:baseline-discord.svg?color=white" alt="Discord Icon">
+            </a>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto px-4 py-10 flex-grow flex items-center justify-center">
+        <div class="w-full max-w-4xl main-container rounded-xl shadow-2xl">
+            <div id="form-container">
+                <h2 class="text-3xl font-bold text-center mb-2" style="color: var(--primary-color);">Cuestionario de Programación</h2>
+                <p class="text-center text-gray-400 mb-8">Demuestra tus conocimientos. Responde con claridad y precisión.</p>
+
+                <form id="whitelist-form" class="space-y-10">
+                    <!-- Sección de Datos Personales -->
+                     <div class="space-y-6">
+                        <h3 class="form-section-header"><i class="fas fa-user-circle"></i><span>Tus Datos</span></h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="ooc-name" class="block font-medium mb-2">Tu nombre completo</label>
+                                <input type="text" id="ooc-name" class="form-input w-full p-3 rounded-lg" placeholder="Nombre y Apellido">
+                                <div class="hidden text-red-500 text-sm mt-1" id="ooc-name-error">Este campo es obligatorio</div>
+                            </div>
+                            <div>
+                                <label class="block font-medium mb-2">Género</label>
+                                <div class="flex items-center space-x-6 mt-3">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="radio" name="gender" value="Masculino" class="form-radio h-5 w-5">
+                                        <span class="ml-2">Masculino</span>
+                                    </label>
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="radio" name="gender" value="Femenino" class="form-radio h-5 w-5">
+                                        <span class="ml-2">Femenino</span>
+                                    </label>
+                                </div>
+                                <div class="hidden text-red-500 text-sm mt-1" id="gender-error">Selecciona una opción</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección Preguntas Básicas -->
+                    <div class="space-y-6">
+                        <h3 class="form-section-header"><i class="fas fa-code"></i><span>🟢 10 Preguntas de Programación - Nivel Básico</span></h3>
+                        
+                        <div>
+                            <label for="q1" class="block font-medium mb-2">1. ¿Qué es HTML y para qué se utiliza en desarrollo web?</label>
+                            <textarea id="q1" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q1-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q2" class="block font-medium mb-2">2. ¿Qué es CSS y cómo se aplica a una página HTML?</label>
+                            <textarea id="q2" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q2-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q3" class="block font-medium mb-2">3. ¿Qué es JavaScript y cuál es su función principal en un sitio web?</label>
+                            <textarea id="q3" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q3-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q4" class="block font-medium mb-2">4. ¿Cuál es la diferencia entre una etiqueta &lt;div&gt; y una &lt;span&gt;?</label>
+                            <textarea id="q4" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q4-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q5" class="block font-medium mb-2">5. ¿Para qué sirve la etiqueta &lt;a&gt; en HTML? ¿Cómo se crea un enlace a otra página?</label>
+                            <textarea id="q5" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q5-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q6" class="block font-medium mb-2">6. ¿Qué hace la etiqueta &lt;img&gt; y qué atributos necesita para mostrar una imagen correctamente?</label>
+                            <textarea id="q6" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q6-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q7" class="block font-medium mb-2">7. ¿Cuál es la función de la etiqueta &lt;form&gt; en HTML?</label>
+                            <textarea id="q7" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q7-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q8" class="block font-medium mb-2">8. ¿Qué es una clase (class) en CSS y cómo se usa para dar estilo a un elemento HTML?</label>
+                            <textarea id="q8" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q8-error">Este campo es obligatorio</div>
+                        </div>
+                         <div>
+                            <label for="q9" class="block font-medium mb-2">9. ¿Cuál es la diferencia entre id y class en HTML/CSS?</label>
+                            <textarea id="q9" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q9-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q10" class="block font-medium mb-2">10. ¿Cómo se crea una función básica en JavaScript que muestre una alerta al hacer clic en un botón?</label>
+                            <textarea id="q10" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q10-error">Este campo es obligatorio</div>
+                        </div>
+                    </div>
+
+                    <!-- Sección Preguntas Avanzadas -->
+                    <div class="space-y-6">
+                        <h3 class="form-section-header"><i class="fas fa-brain"></i><span>🔴 10 Preguntas de Programación - Nivel Avanzado</span></h3>
+                        
+                        <div>
+                            <label for="q11" class="block font-medium mb-2">1. ¿Qué es la recursividad en programación y cómo se implementa? Da un ejemplo.</label>
+                            <textarea id="q11" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q11-error">Este campo es obligatorio</div>
+                        </div>
+                         <div>
+                            <label for="q12" class="block font-medium mb-2">2. ¿Cuál es la diferencia entre paso por valor y paso por referencia?</label>
+                            <textarea id="q12" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q12-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q13" class="block font-medium mb-2">3. Explica qué es la complejidad algorítmica y da un ejemplo de un algoritmo con O(n log n).</label>
+                            <textarea id="q13" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q13-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q14" class="block font-medium mb-2">4. ¿Qué es una clase abstracta y cómo se diferencia de una interfaz (interface)?</label>
+                            <textarea id="q14" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q14-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q15" class="block font-medium mb-2">5. ¿Cuáles son los pilares de la programación orientada a objetos (OOP)?</label>
+                            <textarea id="q15" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q15-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q16" class="block font-medium mb-2">6. ¿Qué es el manejo de errores y cómo se implementa con try...catch en JavaScript?</label>
+                            <textarea id="q16" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q16-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q17" class="block font-medium mb-2">7. ¿Qué es una estructura de datos como una pila (stack) o una cola (queue)? Da un ejemplo práctico.</label>
+                            <textarea id="q17" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                             <div class="hidden text-red-500 text-sm mt-1" id="q17-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q18" class="block font-medium mb-2">8. ¿Qué es una promesa en JavaScript y cómo se maneja usando async/await?</label>
+                            <textarea id="q18" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q18-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q19" class="block font-medium mb-2">9. ¿Qué es un callback y por qué puede causar el problema conocido como "callback hell"?</label>
+                            <textarea id="q19" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q19-error">Este campo es obligatorio</div>
+                        </div>
+                        <div>
+                            <label for="q20" class="block font-medium mb-2">10. ¿Qué diferencia hay entre un lenguaje de tipado estático y uno de tipado dinámico? ¿Dónde entra JavaScript?</label>
+                            <textarea id="q20" class="form-input w-full p-3 rounded-lg question-area" rows="3"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="q20-error">Este campo es obligatorio</div>
+                        </div>
+                    </div>
+
+                    <!-- Mini Examen -->
+                    <div class="space-y-6">
+                        <h3 class="form-section-header"><i class="fas fa-vial"></i><span>Mini Examen Práctico</span></h3>
+                        <div>
+                            <label for="exam-menu" class="block font-medium mb-2">Describe en código o pseudocódigo cómo crearías un menú de navegación básico en HTML y CSS.</label>
+                            <textarea id="exam-menu" class="form-input w-full p-3 rounded-lg question-area" rows="5"></textarea>
+                            <div class="hidden text-red-500 text-sm mt-1" id="exam-menu-error">Este campo es obligatorio</div>
+                        </div>
+                    </div>
+
+                    <div class="text-center pt-4">
+                        <button type="submit" id="submit-btn" class="btn-primary text-white px-8 py-3 rounded-lg text-lg font-medium w-full md:w-auto">
+                            <i class="fas fa-paper-plane mr-2"></i> <span>Enviar Cuestionario</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="closed-message" class="hidden text-center py-10">
+                <i class="fas fa-lock text-6xl text-red-500 mb-4"></i>
+                <h2 class="text-3xl font-bold text-red-400">Whitelist Cerrada</h2>
+                <p class="text-gray-300 mt-2 text-lg">Las solicitudes se encuentran cerradas por el momento. <br> Vuelve a intentarlo más tarde o consulta nuestro Discord.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Botón de Panel de Admin -->
+    <button id="admin-panel-btn" class="admin-panel-btn">
+        <i class="fas fa-cog fa-spin-hover text-2xl"></i>
+    </button>
+
+    <script>
+    $(document).ready(function() {
+        // --- CONFIGURACIÓN ---
+        const webhookUrl = "https://discord.com/api/webhooks/1406793305412337876/A96IxOeEJCqD2cImfoZiD2OglJq3awNG-YzPOBsmxJSXVcL_iSOFnFqJjKWmVnzKHBlg";
+        const adminPassword = "JB1805";
+        const logoUrl = "https://i.imgur.com/ePYxSCh.png";
+        
+        // --- LÓGICA DE TEMAS ---
+        const themes = ['pink', 'dark', 'light', 'cyber', 'sunset'];
+        let currentThemeIndex = 0;
+        $('#color-switcher-btn').on('click', () => {
+            currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+            $('html').attr('data-theme', themes[currentThemeIndex]);
+        });
+        
+        // --- LÓGICA DEL FORMULARIO ---
+        function checkWhitelistStatus() {
+            if (localStorage.getItem('whitelist_status') === 'closed') {
+                $('#form-container').hide();
+                $('#closed-message').show();
+            } else {
+                $('#form-container').show();
+                $('#closed-message').hide();
+            }
+        }
+        checkWhitelistStatus();
+
+        $('#admin-panel-btn').on('click', async function() {
+            const { value: password } = await Swal.fire({
+                title: 'Acceso de Administrador', input: 'password', inputPlaceholder: 'Ingresa la contraseña', showCancelButton: true,
+                confirmButtonText: 'Acceder', cancelButtonText: 'Cancelar', background: '#1a202c', color: '#f7fafc',
+                customClass: { confirmButton: 'btn-primary text-white', cancelButton: 'bg-gray-600 hover:bg-gray-700 text-white' }, buttonsStyling: false
+            });
+
+            if (password === adminPassword) {
+                const isClosed = localStorage.getItem('whitelist_status') === 'closed';
+                Swal.fire({
+                    title: 'Panel de Control',
+                    html: `<p class="text-gray-300 mb-4">Usa el interruptor para abrir o cerrar las solicitudes.</p><label class="flex items-center justify-center cursor-pointer"><span class="mr-3 text-lg font-medium text-gray-300">Cerrada</span><div class="relative"><input type="checkbox" id="whitelist-toggle" class="sr-only" ${isClosed ? '' : 'checked'}><div class="block bg-gray-600 w-14 h-8 rounded-full"></div><div class="dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition-transform"></div></div><style>input:checked ~ .dot { transform: translateX(100%); background-color: var(--primary-color); } input:checked ~ .block { background-color: #3b3d5b; }</style><span class="ml-3 text-lg font-medium text-gray-300">Abierta</span></label>`,
+                    background: '#1a202c', color: '#f7fafc', showConfirmButton: false,
+                    didOpen: () => {
+                        $('#whitelist-toggle').on('change', function() {
+                            const title = this.checked ? 'Whitelist Abierta' : 'Whitelist Cerrada';
+                            localStorage.setItem('whitelist_status', this.checked ? 'open' : 'closed');
+                            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: title, showConfirmButton: false, timer: 1500, background: '#1a202c', color: '#f7fafc' });
+                            checkWhitelistStatus();
+                        });
+                    }
+                });
+            } else if (password) {
+                Swal.fire({ icon: 'error', title: 'Error', text: 'Contraseña incorrecta.', background: '#1a202c', color: '#f7fafc' });
+            }
+        });
+        
+        function validateField(element, condition, errorElementId, errorMessage) {
+            const errorEl = $(`#${errorElementId}`);
+            if (!condition) {
+                $(element).addClass('error');
+                errorEl.text(errorMessage).removeClass('hidden');
+                return false;
+            }
+            $(element).removeClass('error');
+            errorEl.addClass('hidden');
+            return true;
+        }
+
+        function validateRadio(name, errorElementId, errorMessage) {
+            const errorEl = $(`#${errorElementId}`);
+            if ($(`input[name="${name}"]:checked`).length === 0) {
+                errorEl.text(errorMessage).removeClass('hidden');
+                return false;
+            }
+            errorEl.addClass('hidden');
+            return true;
+        }
+        
+        $('#whitelist-form').on('submit', function(e) {
+            e.preventDefault();
+            
+            if (localStorage.getItem('whitelist_status') === 'closed') {
+                Swal.fire({ icon: 'error', title: 'Whitelist Cerrada', text: 'Las solicitudes están cerradas.', background: '#1a202c', color: '#f7fafc' });
+                return;
+            }
+
+            let isFormValid = true;
+            if (!validateField($('#ooc-name'), $('#ooc-name').val().trim() !== '', 'ooc-name-error', 'Este campo es obligatorio')) isFormValid = false;
+            if (!validateRadio('gender', 'gender-error', 'Selecciona una opción')) isFormValid = false;
+            
+            $('.question-area').each(function() {
+                if (!validateField(this, $(this).val().trim() !== '', `${this.id}-error`, 'Este campo es obligatorio')) {
+                    isFormValid = false;
+                }
+            });
+
+            if (!isFormValid) {
+                Swal.fire({ icon: 'error', title: 'Formulario Incompleto', text: 'Por favor, responde todas las preguntas.', background: '#1a202c', color: '#f7fafc' });
+                return;
+            }
+
+            Swal.fire({ title: 'Enviando Cuestionario...', text: 'Por favor, espera.', allowOutsideClick: false, background: '#1a202c', color: '#f7fafc', didOpen: () => Swal.showLoading() });
+
+            const formData = {
+                oocName: $('#ooc-name').val().trim(),
+                gender: $('input[name="gender"]:checked').val(),
+            };
+            for (let i = 1; i <= 20; i++) {
+                formData[`q${i}`] = $('#q' + i).val().trim();
+            }
+            formData.examMenu = $('#exam-menu').val().trim();
+
+            const discordPayload = {
+                username: "Gestor de Cuestionarios | JB2 Brother",
+                avatar_url: logoUrl,
+                embeds: [{
+                    color: 15007738,
+                    author: { name: `💌 Nuevo Cuestionario de ${formData.oocName}`, icon_url: logoUrl },
+                    description: `**Género:** ${formData.gender}`,
+                    fields: [
+                        { name: "🟢 1. ¿Qué es HTML?", value: "```\n" + (formData.q1 || "Sin respuesta") + "\n```" },
+                        { name: "🟢 2. ¿Qué es CSS?", value: "```\n" + (formData.q2 || "Sin respuesta") + "\n```" },
+                        { name: "🟢 3. ¿Qué es JavaScript?", value: "```\n" + (formData.q3 || "Sin respuesta") + "\n```" },
+                        { name: "🟢 4. ¿Diferencia <div> y <span>?", value: "```\n" + (formData.q4 || "Sin respuesta") + "\n```" },
+                        { name: "🟢 5. ¿Etiqueta <a>?", value: "```\n" + (formData.q5 || "Sin respuesta") + "\n```" },
+                        { name: "🟢 6. ¿Etiqueta <img>?", value: "```\n" + (formData.q6 || "Sin respuesta") + "\n```" },
+                        { name: "🟢 7. ¿Etiqueta <form>?", value: "```\n" + (formData.q7 || "Sin respuesta") + "\n```" },
+                        { name: "🟢 8. ¿Qué es una clase CSS?", value: "```\n" + (formData.q8 || "Sin respuesta") + "\n```" },
+                        { name: "🟢 9. ¿Diferencia id y class?", value: "```\n" + (formData.q9 || "Sin respuesta") + "\n```" },
+                        { name: "🟢 10. ¿Función con alerta en JS?", value: "```\n" + (formData.q10 || "Sin respuesta") + "\n```" },
+                        { name: "🔴 1. ¿Qué es la recursividad?", value: "```\n" + (formData.q11 || "Sin respuesta") + "\n```" },
+                        { name: "🔴 2. ¿Paso por valor vs referencia?", value: "```\n" + (formData.q12 || "Sin respuesta") + "\n```" },
+                        { name: "🔴 3. ¿Complejidad algorítmica?", value: "```\n" + (formData.q13 || "Sin respuesta") + "\n```" },
+                        { name: "🔴 4. ¿Clase abstracta vs interfaz?", value: "```\n" + (formData.q14 || "Sin respuesta") + "\n```" },
+                        { name: "🔴 5. ¿Pilares de OOP?", value: "```\n" + (formData.q15 || "Sin respuesta") + "\n```" },
+                        { name: "🔴 6. ¿Manejo de errores try...catch?", value: "```\n" + (formData.q16 || "Sin respuesta") + "\n```" },
+                        { name: "🔴 7. ¿Pila (stack) o cola (queue)?", value: "```\n" + (formData.q17 || "Sin respuesta") + "\n```" },
+                        { name: "🔴 8. ¿Promesa y async/await?", value: "```\n" + (formData.q18 || "Sin respuesta") + "\n```" },
+                        { name: "🔴 9. ¿Callback y callback hell?", value: "```\n" + (formData.q19 || "Sin respuesta") + "\n```" },
+                        { name: "🔴 10. ¿Tipado estático vs dinámico?", value: "```\n" + (formData.q20 || "Sin respuesta") + "\n```" },
+                        { name: "🧪 Mini Examen: Menú Básico", value: "```\n" + (formData.examMenu || "Sin respuesta") + "\n```" }
+                    ],
+                    footer: { text: `Enviado por ${formData.oocName} • The City Creatives` },
+                    timestamp: new Date().toISOString()
+                }]
+            };
+
+            fetch(webhookUrl, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(discordPayload)
+            }).then(response => {
+                if (!response.ok) throw new Error(`Webhook error: ${response.status}`);
+                Swal.fire({ icon: 'success', title: '¡Cuestionario Enviado!', text: 'Tus respuestas han sido recibidas y serán revisadas.', background: '#1a202c', color: '#f7fafc' });
+                $('#whitelist-form')[0].reset();
+                $('.form-input, textarea').removeClass('error');
+                $('.text-red-500').addClass('hidden');
+            }).catch(error => {
+                console.error("Error al enviar a webhook:", error);
+                Swal.fire({ icon: 'error', title: 'Error de Envío', text: 'No se pudo enviar tu cuestionario. Contacta a un administrador.', background: '#1a202c', color: '#f7fafc' });
+            });
+        });
+    });
+    </script>
+    
+    <!-- Script para configurar e iniciar la animación de partículas -->
+    <script>
+        tsParticles.load("particles-container", {
+            fpsLimit: 60,
+            particles: {
+                number: {
+                    value: 80, // Número de partículas
+                    density: {
+                        enable: true,
+                        value_area: 800
+                    }
+                },
+                color: {
+                    value: "#00e5ff" // Color de las partículas
+                },
+                shape: {
+                    type: "circle"
+                },
+                opacity: {
+                    value: 0.5,
+                    random: false,
+                },
+                size: {
+                    value: 3,
+                    random: true,
+                },
+                links: {
+                    enable: true,
+                    distance: 150, // Distancia para que se conecten
+                    color: "#00e5ff", // Color de las líneas
+                    opacity: 0.4,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2, // Velocidad de movimiento
+                    direction: "none",
+                    random: false,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false,
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: {
+                        enable: false, // Desactivado para no distraer
+                    },
+                    onclick: {
+                        enable: false, // Desactivado
+                    },
+                    resize: true
+                }
+            },
+            detectRetina: true
+        });
+    </script>
+</body>
+</html>
